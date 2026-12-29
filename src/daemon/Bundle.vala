@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-/* An app's share/oculus-service: checked against the signature, then copied where only root can change it, so that
+/* An app's share/orbylis-service: checked against the signature, then copied where only root can change it, so that
  * what was verified is what runs. */
 namespace AppServices {
     public errordomain BundleError {
@@ -11,7 +11,7 @@ namespace AppServices {
     }
 
     namespace Bundle {
-        private const string SERVICE_DIR = "share/oculus-service";
+        private const string SERVICE_DIR = "share/orbylis-service";
 
         /* The signed list: file (relative to the app's files) -> sha256 */
         private HashTable<string, string> read_list (string text) throws BundleError {
@@ -72,7 +72,7 @@ namespace AppServices {
             var status = yield run ({ "gpgv", "--keyring", paths.key, Path.build_filename (staging, signature_name),
                              Path.build_filename (staging, list_name) }, out output);
             if (status != 0) {
-                throw new BundleError.UNTRUSTED ("The signature is not Oculus Desktop's");
+                throw new BundleError.UNTRUSTED ("The signature is not Orbylis Desktop's");
             }
 
             var listed = read_list ((string) terminated (list_data));

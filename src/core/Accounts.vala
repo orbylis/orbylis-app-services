@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* The accounts and groups made for apps are all named "oas-…" and declared in a sysusers.d file for as long as

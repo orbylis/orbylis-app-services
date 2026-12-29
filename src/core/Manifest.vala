@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* An app's policy.ini: its services, their default timers, its policies and the actions they allow. Everything here
@@ -141,7 +141,7 @@ namespace AppServices {
          * what may happen */
         private const string[] WRITABLE = { "/var/lib/", "/var/opt/", "/var/cache/", "/var/log/", "/srv/" };
         private const string[] NEVER_WRITABLE = {
-            "/var/lib/oculus", "/var/lib/flatpak", "/var/lib/selinux", "/var/lib/systemd", "/var/lib/polkit-1",
+            "/var/lib/orbylis", "/var/lib/flatpak", "/var/lib/selinux", "/var/lib/systemd", "/var/lib/polkit-1",
             "/var/lib/AccountsService", "/var/lib/extensions", "/var/lib/confexts", "/var/lib/portables",
             "/var/lib/containers", "/var/lib/machines", "/var/lib/sddm", "/var/lib/gdm", "/var/lib/lightdm"
         };
@@ -152,19 +152,19 @@ namespace AppServices {
             "runuser", "pkexec", "systemd-run", "systemctl", "busctl", "gdbus", "flatpak", "flatpak-spawn", "ssh",
             "script", "setsid", "nohup", "nice", "timeout", "stdbuf", "tar", "rsync"
         };
-        private const string[] RESERVED_IDS = { "org.freedesktop", "com.oculusdesktop.appservices" };
+        private const string[] RESERVED_IDS = { "org.freedesktop", "org.orbylis.appservices" };
         /* Never to be written by an app's action, whatever an image offers: what is approved and what is run */
         private const string[] NEVER_READ = {
-            "/var/lib/oculus-services", "/etc", "/proc", "/sys", "/dev", "/run"
+            "/var/lib/orbylis-services", "/etc", "/proc", "/sys", "/dev", "/run"
         };
         private const string[] NEVER_WRITE = {
-            "/var/lib/oculus-services", "/var/lib/flatpak", "/usr", "/boot", "/proc",
+            "/var/lib/orbylis-services", "/var/lib/flatpak", "/usr", "/boot", "/proc",
             "/sys", "/dev", "/run"
         };
         /* Talking to these is a way out of any sandbox. What may be talked to at all is the image's (talk.d). */
         private const string[] FORBIDDEN_TALK = {
             "org.freedesktop.systemd1", "org.freedesktop.Flatpak", "org.freedesktop.DBus",
-            "com.oculusdesktop.AppServices", "com.oculusdesktop.AppFeatures",
+            "org.orbylis.AppServices", "org.orbylis.AppFeatures",
             "org.freedesktop.impl.portal.PermissionStore"
         };
 
@@ -249,7 +249,7 @@ namespace AppServices {
         }
 
         public string bus_name (Service service) {
-            return "com.oculusdesktop.Services.%s.%s".printf (app_id, service.name);
+            return "org.orbylis.Services.%s.%s".printf (app_id, service.name);
         }
 
         /* Every file of the app the services and actions run */
@@ -510,8 +510,8 @@ namespace AppServices {
             foreach (var names in new string[] { string.joinv (";", s.talk), string.joinv (";", s.system_talk) }) {
                 foreach (unowned var bus in names.split (";")) {
                     if (bus != "" && (!DBus.is_name (bus) || bus.has_prefix (":") || bus in FORBIDDEN_TALK
-                                      || bus.has_prefix ("com.oculusdesktop.Services.")
-                                      || bus == "com.oculusdesktop.AppSchedules")) {
+                                      || bus.has_prefix ("org.orbylis.Services.")
+                                      || bus == "org.orbylis.AppSchedules")) {
                         throw new ManifestError.INVALID ("[%s] may not talk to %s", group, bus);
                     }
                 }
@@ -913,7 +913,7 @@ namespace AppServices {
                 if (!Regex.match_simple ("^/var/lib/[a-z][a-z0-9_.-]{0,63}$", a.owns)) {
                     throw new ManifestError.INVALID ("[%s] Owns is a folder directly under /var/lib/, not %s", group, a.owns);
                 }
-                // Nothing of the computer's own (oculus*, flatpak, systemd*, ...) and no name that could be mistaken for one
+                // Nothing of the computer's own (orbylis*, flatpak, systemd*, ...) and no name that could be mistaken for one
                 foreach (unowned var never in NEVER_WRITABLE) {
                     if (a.owns == never || a.owns.has_prefix (never + "/") || a.owns.has_prefix (never + "-")) {
                         throw new ManifestError.INVALID ("[%s] %s is not a folder an app may own", group, a.owns);

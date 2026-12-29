@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.orbylis.AppSchedules
+Exec=/bin/false
+SystemdService=orbylis-app-services-agent.service

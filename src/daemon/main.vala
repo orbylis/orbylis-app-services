@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 int main (string[] args) {
@@ -18,12 +18,12 @@ int main (string[] args) {
 
     var status = 0;
     manager.watch ();
-    Bus.own_name (BusType.SYSTEM, "com.oculusdesktop.AppServices", BusNameOwnerFlags.NONE, (connection) => {
+    Bus.own_name (BusType.SYSTEM, "org.orbylis.AppServices", BusNameOwnerFlags.NONE, (connection) => {
         try {
             var executor = new AppServices.Executor (connection, manager);
-            connection.register_object ("/com/oculusdesktop/AppServices", executor);
-            connection.register_object ("/com/oculusdesktop/AppFeatures", new AppServices.Features (executor));
-            Bus.own_name_on_connection (connection, "com.oculusdesktop.AppFeatures", BusNameOwnerFlags.NONE);
+            connection.register_object ("/org/orbylis/AppServices", executor);
+            connection.register_object ("/org/orbylis/AppFeatures", new AppServices.Features (executor));
+            Bus.own_name_on_connection (connection, "org.orbylis.AppFeatures", BusNameOwnerFlags.NONE);
             // Agents answer this by reloading, and stopping what is no longer there
             manager.units_changed.connect (() => executor.approvals_changed ());
         } catch (IOError e) {

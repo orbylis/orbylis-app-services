@@ -1,5 +1,5 @@
 project(
-    'oculus-app-services',
+    'orbylis-app-services',
     'vala', 'c',
     version: '27.0',
     license: 'GPL-3.0-or-later',

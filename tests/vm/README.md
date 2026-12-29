@@ -1,6 +1,6 @@
 # Virtual machine tests
 
-These need a throwaway Oculus Desktop VM with SELinux enforcing, a subvolume home for a user `spikeu` (uid 1001) and
+These need a throwaway Orbylis Desktop VM with SELinux enforcing, a subvolume home for a user `spikeu` (uid 1001) and
 root SSH. They replace files under `/usr` (`bootc usroverlay`), so never run them on a real computer.
 
 Copy `meson install --destdir` output to `/root/dest` and these scripts to `/root`, then:
@@ -18,4 +18,4 @@ Copy `meson install --destdir` output to `/root/dest` and these scripts to `/roo
 | `devices.sh` | hardware given to a service and taken back, the socket between services, host folders, capabilities, audio, `CheckCaller` and requirements (QEMU arguments are in the script) |
 | `approvefor.sh` | a parent's approval recorded by the family service (needs Strata in `/root/strata`) |
 
-`oculus-strata/tests/vm/strata.sh` runs Strata's real services the same way, after `setup.sh`.
+`orbylis-strata/tests/vm/strata.sh` runs Strata's real services the same way, after `setup.sh`.

@@ -1,18 +1,18 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* For the build that signs apps, so that it checks a policy with the same parser the host uses:
- *   oculus-app-access facts <app-id> <app files>       the access, as JSON
- *   oculus-app-access programs <app-id> <app files>    every program the signature has to cover
+ *   orbylis-app-access facts <app-id> <app files>       the access, as JSON
+ *   orbylis-app-access programs <app-id> <app files>    every program the signature has to cover
  * for the image build, and for the check made before the computer upgrades:
- *   oculus-app-access provides [<root>]                what this release has for apps' services
- *   oculus-app-access upgrade-check [<apps>]           the installed apps a release (its list on stdin) can't run
+ *   orbylis-app-access provides [<root>]                what this release has for apps' services
+ *   orbylis-app-access upgrade-check [<apps>]           the installed apps a release (its list on stdin) can't run
  * and for a person whose install or update Flatpak held back:
- *   oculus-app-access approve <app-id>                 show what the app asks for, then allow it */
-const string NAME = "com.oculusdesktop.AppServices";
-const string OBJECT = "/com/oculusdesktop/AppServices";
+ *   orbylis-app-access approve <app-id>                 show what the app asks for, then allow it */
+const string NAME = "org.orbylis.AppServices";
+const string OBJECT = "/org/orbylis/AppServices";
 
 /* Says what the access is in plain words, the same facts Software shows */
 /* A policy's description in the reader's language, where the app has one */
@@ -205,7 +205,7 @@ int main (string[] args) {
         }
     }
     if ((args.length == 2 || args.length == 3) && args[1] == "upgrade-check") {
-        return upgrade_check (args.length == 3 ? args[2] : "/var/lib/oculus-services/apps");
+        return upgrade_check (args.length == 3 ? args[2] : "/var/lib/orbylis-services/apps");
     }
     if (args.length == 3 && args[1] == "approve") {
         try {
@@ -223,7 +223,7 @@ int main (string[] args) {
     }
     try {
         string text;
-        FileUtils.get_contents (Path.build_filename (args[3], "share/oculus-service/policy.ini"), out text);
+        FileUtils.get_contents (Path.build_filename (args[3], "share/orbylis-service/policy.ini"), out text);
         var manifest = AppServices.Manifest.parse (args[2], text);
         foreach (unowned var program in manifest.programs ()) {
             var path = Path.build_filename (args[3], program);

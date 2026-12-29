@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* The unit, bus and polkit files for an app, from fixed templates. Nothing the app wrote is copied into them without
@@ -10,21 +10,21 @@ namespace AppServices {
         public string system_units = "/etc/systemd/system";
         public string user_units = "/etc/systemd/user";
         public string system_bus_policy = "/etc/dbus-1/system.d";
-        public string system_bus_services = "/etc/dbus-1/oculus-system-services";
-        public string session_bus_services = "/etc/dbus-1/oculus-session-services";
+        public string system_bus_services = "/etc/dbus-1/orbylis-system-services";
+        public string session_bus_services = "/etc/dbus-1/orbylis-session-services";
         public string polkit_actions = "/etc/polkit-1/actions";
         public string polkit_rules = "/etc/polkit-1/rules.d";
         public string sysusers = "/etc/sysusers.d";
         public string udev_rules = "/etc/udev/rules.d";
         public string modules_load = "/etc/modules-load.d";
         /* The buses the OS names */
-        public string buses = "/usr/share/oculus-app-services/devices.d";
-        public string approvals = "/var/lib/oculus-services/approvals";
-        public string libexec = "/usr/libexec/oculus-app-services";
+        public string buses = "/usr/share/orbylis-app-services/devices.d";
+        public string approvals = "/var/lib/orbylis-services/approvals";
+        public string libexec = "/usr/libexec/orbylis-app-services";
     }
 
-    /* An empty tree (data/oculus-app-services.tmpfiles) that confined programs see as their root */
-    public const string SKELETON = "/run/oculus-app-services/root";
+    /* An empty tree (data/orbylis-app-services.tmpfiles) that confined programs see as their root */
+    public const string SKELETON = "/run/orbylis-app-services/root";
 
     /* The account an app's actions run as. Never root: what it may do beyond an account is its capabilities. */
     public string action_account (string app_id) {
@@ -87,7 +87,7 @@ namespace AppServices {
         return lines;
     }
 
-    public const string EXECUTOR = "com.oculusdesktop.AppServices";
+    public const string EXECUTOR = "org.orbylis.AppServices";
 
     /* The units of one service. App IDs may hold "-", "_" and "."; service and schedule names only "-", so the last
      * "_" always divides them and no two services share a name. The proxies' "." keeps them apart from main units. */
@@ -239,7 +239,7 @@ namespace AppServices {
             foreach (unowned var other in manifest.services.data) {
                 systems += other.system ? 1 : 0;
             }
-            var directory = "oculus-services/" + manifest.app_id;
+            var directory = "orbylis-services/" + manifest.app_id;
             return s.system && systems > 1 ? directory + "/" + s.name : directory;
         }
 
@@ -281,7 +281,7 @@ namespace AppServices {
             }
             // Held to what a root action is: nothing that would have something else run with more
             if (s.paths.length + s.capabilities.length > 0) {
-                text.append ("SELinuxContext=system_u:system_r:oculus_action_t:s0\n");
+                text.append ("SELinuxContext=system_u:system_r:orbylis_action_t:s0\n");
             }
             return text.str;
         }

@@ -2,10 +2,10 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
 <policyconfig>
-  <vendor>Oculus Desktop</vendor>
-  <vendor_url>https://oculusdesktop.com</vendor_url>
+  <vendor>Orbylis Desktop</vendor>
+  <vendor_url>https://orbylis.org</vendor_url>
 
-  <action id="com.oculusdesktop.appservices.approve-machine">
+  <action id="org.orbylis.appservices.approve-machine">
     <description>Allow an app to act as administrator</description>
     <message>Authentication is required to give this app the system access it asks for</message>
     <defaults>
@@ -16,7 +16,7 @@
   </action>
 
   <!-- Asked each time, so that the folder an app names is one the person saw -->
-  <action id="com.oculusdesktop.appservices.share-folder">
+  <action id="org.orbylis.appservices.share-folder">
     <description>Share a folder with an app</description>
     <message>Authentication is required to share a folder with this app</message>
     <defaults>
@@ -27,7 +27,7 @@
   </action>
 
   <!-- For an app that was allowed to ask (VerifyUser=yes). Never remembered; the message names the app. -->
-  <action id="com.oculusdesktop.appservices.verify-user">
+  <action id="org.orbylis.appservices.verify-user">
     <description>Confirm it is you for an app</description>
     <message>Authentication is required to let this app continue</message>
     <defaults>
@@ -38,7 +38,7 @@
   </action>
 
   <!-- For an app's vault (KeepSecrets=yes) when signing in did not open it. The message names the app. -->
-  <action id="com.oculusdesktop.appservices.unlock-vault">
+  <action id="org.orbylis.appservices.unlock-vault">
     <description>Open an app's locked data</description>
     <message>Authentication is required to open this app's saved data</message>
     <defaults>
@@ -48,7 +48,7 @@
     </defaults>
   </action>
 
-  <action id="com.oculusdesktop.appservices.approve-personal">
+  <action id="org.orbylis.appservices.approve-personal">
     <description>Allow what an app asks for</description>
     <message>Authentication is required to allow what this app asks for</message>
     <defaults>

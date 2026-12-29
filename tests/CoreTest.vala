@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 using AppServices;
@@ -83,7 +83,7 @@ void test_parse () {
     assert_cmpint (manifest.services.length, CompareOperator.EQ, 2);
     assert_cmpint (manifest.actions.length, CompareOperator.EQ, 2);
     assert_cmpint (manifest.timers.length, CompareOperator.EQ, 1);
-    assert_cmpstr (manifest.bus_name (manifest.service ("manager")), CompareOperator.EQ, "com.oculusdesktop.Services.com.example.App.manager");
+    assert_cmpstr (manifest.bus_name (manifest.service ("manager")), CompareOperator.EQ, "org.orbylis.Services.com.example.App.manager");
     assert_nonnull (manifest.policy_allowing (manifest.service ("snapshot"), "create-auto"));
     assert_null (manifest.policy_allowing (manifest.service ("snapshot"), "rollback"));
     assert_cmpstr (string.joinv (" ", manifest.programs ()), CompareOperator.EQ, "libexec/example-manager libexec/example-snapshot libexec/example-rollback");
@@ -294,7 +294,7 @@ void test_system_grants () {
     assert_cmpuint (Access.of (manifest).machine.length, CompareOperator.GT, before.machine.length);
 
     foreach (unowned var bad in new string[] {
-            "Sysext=../x\n", "Sysext=Bad-Name\n", "Owns=/var/lib/oculus-services\n", "Owns=/var/lib/flatpak\n",
+            "Sysext=../x\n", "Sysext=Bad-Name\n", "Owns=/var/lib/orbylis-services\n", "Owns=/var/lib/flatpak\n",
             "Owns=/var/lib/a/b\n", "Owns=/etc/x\n", "Owns=/var/lib/..\n", "Owns=/var/lib/extensions\n", "Owns=/var/lib/{store}\n",
             "As=caller\nSysext=x\n", "As=caller\nOwns=/var/lib/x\n", "Sysext=x\nWhen=boot\n",
             "Write={app.extra}\n" }) {
@@ -343,7 +343,7 @@ void test_platform () {
     // The snapshot action's command is needed by both services that may run it
     var have = "library libglib-2.0.so.0\nprogram /usr/bin/python3\nprogram /usr/bin/btrfs\n";
     assert_cmpint (release ("27.1", have).assess (manifest).length, CompareOperator.EQ, 0);
-    assert_cmpstr (string.joinv (",", release ("27.0", have).assess (manifest)), CompareOperator.EQ, "Oculus Desktop 27.1 or later");
+    assert_cmpstr (string.joinv (",", release ("27.0", have).assess (manifest)), CompareOperator.EQ, "Orbylis Desktop 27.1 or later");
     var bare = release ("27.1", "library libother.so\n").assess (manifest);
     assert_cmpstr (string.joinv (",", bare), CompareOperator.EQ, "libglib-2.0.so.0,/usr/bin/python3,/usr/bin/btrfs");
 
@@ -378,12 +378,12 @@ void test_upgrade () {
     try {
         unowned var root = scratch;
         foreach (unowned var directory in new string[] { "usr/lib64", "usr/bin", "usr/sbin",
-                                                         "usr/share/oculus-app-services/devices.d" }) {
+                                                         "usr/share/orbylis-app-services/devices.d" }) {
             assert_cmpint (DirUtils.create_with_parents (Path.build_filename (root, directory), 0755), CompareOperator.EQ, 0);
         }
         foreach (unowned var file in new string[] { "usr/lib64/libglib-2.0.so.0", "usr/lib64/notes.txt",
                                                     "usr/bin/btrfs", "usr/bin/env", "usr/bin/python3", "usr/bin/readme",
-                                                    "usr/share/oculus-app-services/devices.d/smbus.ini" }) {
+                                                    "usr/share/orbylis-app-services/devices.d/smbus.ini" }) {
             FileUtils.set_contents (Path.build_filename (root, file), "x");
         }
         assert_cmpint (FileUtils.chmod (Path.build_filename (root, "usr/bin/btrfs"), 0755), CompareOperator.EQ, 0);
@@ -395,9 +395,9 @@ void test_upgrade () {
 
         var apps = Path.build_filename (root, "apps");
         var files = Path.build_filename (apps, "com.example.App", "current");
-        assert_cmpint (DirUtils.create_with_parents (Path.build_filename (files, "share/oculus-service"), 0755), CompareOperator.EQ, 0);
+        assert_cmpint (DirUtils.create_with_parents (Path.build_filename (files, "share/orbylis-service"), 0755), CompareOperator.EQ, 0);
         assert_cmpint (DirUtils.create_with_parents (Path.build_filename (files, "libexec"), 0755), CompareOperator.EQ, 0);
-        FileUtils.set_contents (Path.build_filename (files, "share/oculus-service/policy.ini"), example ());
+        FileUtils.set_contents (Path.build_filename (files, "share/orbylis-service/policy.ini"), example ());
         FileUtils.set_contents (Path.build_filename (files, "libexec/example-manager"), "#!/usr/bin/env python3\n");
         assert_cmpint (Platform.from_list (list).blockers (apps).length, CompareOperator.EQ, 0);
 
@@ -493,7 +493,7 @@ void test_has_bus () {
 
     try {
         unowned var root = scratch;
-        var directory = Path.build_filename (root, "usr/share/oculus-app-services/devices.d");
+        var directory = Path.build_filename (root, "usr/share/orbylis-app-services/devices.d");
         assert_cmpint (DirUtils.create_with_parents (directory, 0755), CompareOperator.EQ, 0);
         foreach (unowned var name in new string[] { "uinput.ini", "smbus.ini" }) {
             string text;
@@ -594,7 +594,7 @@ void test_host_access () {
     generator.generate ();
     var server = generator.output["/etc/systemd/system/oas-com.example.App_server.service"];
     assert_true (server.contains ("unix:%t/oas-com.example.App_server_shared/s.sock"));
-    assert_true (server.contains ("--config=%S/oculus-services/com.example.App/server\n"));
+    assert_true (server.contains ("--config=%S/orbylis-services/com.example.App/server\n"));
     assert_true (server.contains ("RuntimeDirectory=oas-com.example.App_server_shared\nRuntimeDirectoryMode=0750"));
     var daemon = generator.output["/etc/systemd/system/oas-com.example.App_daemon.service"];
     assert_true (daemon.contains ("Requires=oas-com.example.App_server.service"));
@@ -613,14 +613,14 @@ void test_host_access () {
     // With capabilities it has a root of its own, holding what it listed
     assert_true (held.contains ("BindPaths=/var/lib/x\n"));
     assert_true (held.contains ("BindReadOnlyPaths=/etc/x\n"));
-    assert_true (held.contains ("RootDirectory=/run/oculus-app-services/root\n"));
+    assert_true (held.contains ("RootDirectory=/run/orbylis-app-services/root\n"));
     assert_true (held.contains ("AmbientCapabilities=CAP_NET_ADMIN"));
     assert_true (held.contains ("SELinuxContext="));
     var access = Access.of (contained);
     assert_cmpint (Access.beyond (access.machine, Access.of (manifest).machine).length, CompareOperator.GT, 0);
     assert_cmpint (Access.beyond (Access.of (manifest).machine, access.machine).length, CompareOperator.EQ, 0);
 
-    foreach (unowned var bad in new string[] { "/etc/x:rw", "/usr/lib:rw", "/var/lib/oculus-services:rw",
+    foreach (unowned var bad in new string[] { "/etc/x:rw", "/usr/lib:rw", "/var/lib/orbylis-services:rw",
                                                "/var/lib/flatpak/app:rw", "/var/home/a:ro", "/var/lib/../etc:rw",
                                                "/proc:ro", "/:ro", "relative:ro", "/var/lib/x" }) {
         assert_true (refused (PAIR.replace ("Uses=server", "Uses=server\nPaths=" + bad + ";")));
@@ -895,13 +895,13 @@ void test_escalations () {
     foreach (unowned var bad in new string[] { "Command=/usr/bin/{id:program}", "Command=/usr/bin/cat;{path:file}" }) {
         assert_true (refused (changed (command, bad)));
     }
-    foreach (unowned var path in new string[] { "/var/lib/oculus-services", "/var/lib", "/var/lib/flatpak/app" }) {
+    foreach (unowned var path in new string[] { "/var/lib/orbylis-services", "/var/lib", "/var/lib/flatpak/app" }) {
         assert_true (refused (changed ("Write={store};", "Write=%s;".printf (path))));
     }
-    foreach (unowned var name in new string[] { "com.oculusdesktop.Services.com.x.y.z", "com.oculusdesktop.AppSchedules" }) {
+    foreach (unowned var name in new string[] { "org.orbylis.Services.com.x.y.z", "org.orbylis.AppSchedules" }) {
         assert_true (refused (changed ("Talk=org.freedesktop.FileManager1", "Talk=" + name)));
     }
-    foreach (unowned var id in new string[] { "org.freedesktop.login1", "com.oculusdesktop.appservices" }) {
+    foreach (unowned var id in new string[] { "org.freedesktop.login1", "org.orbylis.appservices" }) {
         try {
             Manifest.parse (id, example ().replace (APP, id));
             assert_not_reached ();
@@ -1008,7 +1008,7 @@ void test_units () {
     generator.generate ();
     var manager = generator.output["/etc/systemd/user/oas-com.example.App_manager.service"];
     assert_true (manager.contains ("ExecStart=/copy/libexec/example-manager\n"));
-    assert_true (manager.contains ("ConditionPathExists=/var/lib/oculus-services/approvals/active/%U/com.example.App\n"));
+    assert_true (manager.contains ("ConditionPathExists=/var/lib/orbylis-services/approvals/active/%U/com.example.App\n"));
     assert_true (manager.contains ("ProtectHome=tmpfs"));
     assert_true (manager.contains ("RestrictAddressFamilies=AF_UNIX\n"));
     assert_true (manager.contains ("PrivateNetwork=yes\n"));
@@ -1022,15 +1022,15 @@ void test_units () {
         assert_true (unit.contains ("-%h/.config/systemd") == (home == "read-write"));
     }
     var proxy = generator.output["/etc/systemd/user/oas-com.example.App_manager.proxy.service"];
-    assert_true (proxy.contains ("--own=com.oculusdesktop.Services.com.example.App.manager"));
-    assert_true (proxy.contains ("--system --talk=com.oculusdesktop.AppServices"));
+    assert_true (proxy.contains ("--own=org.orbylis.Services.com.example.App.manager"));
+    assert_true (proxy.contains ("--system --talk=org.orbylis.AppServices"));
     var task = generator.output["/etc/systemd/user/oas-com.example.App_snapshot@.service"];
     assert_true (task.contains ("ExecStart=/copy/libexec/example-snapshot %i\n"));
     var timer = generator.output["/etc/systemd/user/oas-com.example.App_snapshot_hourly.timer"];
     assert_true (timer.contains ("OnCalendar=hourly\n"));
     assert_true (timer.contains ("Unit=oas-com.example.App_snapshot@hourly.service"));
     assert_true (generator.output["/etc/polkit-1/actions/com.example.App.policy"].contains ("com.example.App.rollback"));
-    assert_nonnull (generator.output["/etc/dbus-1/oculus-session-services/com.oculusdesktop.Services.com.example.App.manager.service"]);
+    assert_nonnull (generator.output["/etc/dbus-1/orbylis-session-services/org.orbylis.Services.com.example.App.manager.service"]);
     // No system service: no account but the one its root actions run as, and no rules
     var accounts = generator.output["/etc/sysusers.d/oas-action-com.example.App.conf"];
     assert_true (accounts.has_prefix ("u " + action_account ("com.example.App") + " "));
@@ -1170,7 +1170,7 @@ void test_panel_indicator () {
         PanelGrants.sync (directory, { "com.example.Vault" });
         string text;
         FileUtils.get_contents (mine, out text);
-        assert_true (text.contains ("X-KDE-Wayland-Interfaces=zwlr_layer_shell_v1;oculus_panel_attach_v1;"));
+        assert_true (text.contains ("X-KDE-Wayland-Interfaces=zwlr_layer_shell_v1;orbylis_panel_attach_v1;"));
 
         // Someone else's grant is left alone, allowed or not
         FileUtils.set_contents (other, "[Desktop Entry]\nX-KDE-Wayland-Interfaces=zwlr_layer_shell_v1;\n");
@@ -1178,7 +1178,7 @@ void test_panel_indicator () {
         assert_false (FileUtils.test (mine, FileTest.EXISTS));
         PanelGrants.sync (directory, {});
         FileUtils.get_contents (other, out text);
-        assert_false (text.contains ("oculus_panel_attach_v1"));
+        assert_false (text.contains ("orbylis_panel_attach_v1"));
     } catch (Error e) {
         Test.fail_printf ("%s", e.message);
     }

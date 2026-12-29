@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* What the daemon does around an action, against a folder of its own and stand-ins for systemctl and app-mount */
@@ -194,8 +194,8 @@ void test_command_line () {
         var line = string.joinv (" ", argv);
         assert_cmpstr (argv[0], CompareOperator.EQ, "systemd-run");
         assert_true ("--property=User=1234" in argv);
-        assert_true ("--setenv=OCULUS_CALLER_HOME=/home/sam" in argv);
-        assert_true ("SELinuxContext=system_u:system_r:oculus_action_t:s0" in line);
+        assert_true ("--setenv=ORBYLIS_CALLER_HOME=/home/sam" in argv);
+        assert_true ("SELinuxContext=system_u:system_r:orbylis_action_t:s0" in line);
         assert_true ("/store/sam" in line);
         assert_true (line.has_suffix ("-- %s apply".printf (Path.build_filename (paths ().current (APP), "libexec/a"))));
     } catch (Error e) {
@@ -326,7 +326,7 @@ Variant? call (DBusConnection bus, string method, Variant? parameters, out Error
     // What the host does for an app is asked under a name of its own
     var name = method == "IdentifyCaller" || method == "VerifyUser" || method == "GetVaultKey"
         ? "AppFeatures" : "AppServices";
-    bus.call_with_unix_fd_list.begin (bus.unique_name, "/com/oculusdesktop/" + name, "com.oculusdesktop." + name,
+    bus.call_with_unix_fd_list.begin (bus.unique_name, "/org/orbylis/" + name, "org.orbylis." + name,
                                       method, parameters, null, DBusCallFlags.NONE, -1, fds, null, (object, res) => {
         try {
             UnixFDList passed;
@@ -422,7 +422,7 @@ void test_vault () {
         var layout = new Layout ();
         layout.approvals = Path.build_filename (scratch, "approvals");
         var manager = new Manager (p, layout);
-        put (Path.build_filename (p.current (VAULT), "share", "oculus-service", "policy.ini"),
+        put (Path.build_filename (p.current (VAULT), "share", "orbylis-service", "policy.ini"),
              "[Manifest]\nApp=com.example.Vault\nKeepSecrets=yes\n");
 
         var bus = new DBusConnection.for_address_sync (
@@ -434,8 +434,8 @@ void test_vault () {
         Bus.own_name_on_connection (bus, "org.freedesktop.PolicyKit1", BusNameOwnerFlags.NONE, () => named.quit ());
         named.run ();
         var executor = new Executor (bus, manager);
-        bus.register_object ("/com/oculusdesktop/AppServices", executor);
-        bus.register_object ("/com/oculusdesktop/AppFeatures", new Features (executor));
+        bus.register_object ("/org/orbylis/AppServices", executor);
+        bus.register_object ("/org/orbylis/AppFeatures", new Features (executor));
 
         var pid = (uint) Posix.getpid ();
         var handles = new UnixFDList ();
@@ -470,7 +470,7 @@ void test_vault () {
         polkit.allow = true;
         reply = call (bus, "GetVaultKey", ask, out failure, handles);
         assert_cmpstr (reply.get_child_value (0).get_string (), CompareOperator.EQ, "ok");
-        assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.appservices.unlock-vault");
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.appservices.unlock-vault");
         var first = written (p, pid);
         assert_cmpint (Memory.cmp (first, none, 32), CompareOperator.NE, 0);
         polkit.asked = "";
@@ -527,7 +527,7 @@ void test_vault () {
             polkit.asked = "";
             reply = call (bus, "GetVaultKey", ask, out failure, handles);
             assert_cmpstr (reply.get_child_value (0).get_string (), CompareOperator.EQ, "denied");
-            assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.appservices.unlock-vault");
+            assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.appservices.unlock-vault");
         }
 
         // Another account's process is never given this one's key
@@ -595,12 +595,12 @@ void test_panel_indicator () {
         var layout = new Layout ();
         layout.approvals = Path.build_filename (scratch, "approvals");
         var manager = new Manager (p, layout);
-        put (Path.build_filename (p.current (VAULT), "share", "oculus-service", "policy.ini"),
+        put (Path.build_filename (p.current (VAULT), "share", "orbylis-service", "policy.ini"),
              "[Manifest]\nApp=com.example.Vault\nPanelIndicator=yes\n");
         var bus = new DBusConnection.for_address_sync (
             test_bus.get_bus_address (),
             DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
-        bus.register_object ("/com/oculusdesktop/AppServices", new Executor (bus, manager));
+        bus.register_object ("/org/orbylis/AppServices", new Executor (bus, manager));
         var uid = (uint) Posix.getuid ();
         Error? failure;
         var ask = new Variant ("(s)", VAULT);
@@ -640,7 +640,7 @@ void test_features () {
         var layout = new Layout ();
         layout.approvals = Path.build_filename (scratch, "approvals");
         var manager = new Manager (p, layout);
-        put (Path.build_filename (p.current (VAULT), "share", "oculus-service", "policy.ini"),
+        put (Path.build_filename (p.current (VAULT), "share", "orbylis-service", "policy.ini"),
              "[Manifest]\nApp=com.example.Vault\nIdentifyCallers=yes\nVerifyUser=yes\n");
 
         var bus = new DBusConnection.for_address_sync (
@@ -652,8 +652,8 @@ void test_features () {
         Bus.own_name_on_connection (bus, "org.freedesktop.PolicyKit1", BusNameOwnerFlags.NONE, () => named.quit ());
         named.run ();
         var executor = new Executor (bus, manager);
-        bus.register_object ("/com/oculusdesktop/AppServices", executor);
-        bus.register_object ("/com/oculusdesktop/AppFeatures", new Features (executor));
+        bus.register_object ("/org/orbylis/AppServices", executor);
+        bus.register_object ("/org/orbylis/AppFeatures", new Features (executor));
 
         var uid = (uint) Posix.getuid ();
         Posix.Stat mine;
@@ -661,9 +661,9 @@ void test_features () {
         Error? failure;
 
         // Allowed, and started the moment Flatpak put it in place: answered once it is set up
-        put (Path.build_filename (p.flatpak, "app", VAULT, "current", "active", "files", "share", "oculus-service",
+        put (Path.build_filename (p.flatpak, "app", VAULT, "current", "active", "files", "share", "orbylis-service",
                                   "policy.ini"), "[Manifest]\n");
-        var set_up = Path.build_filename (p.current (VAULT), "share", "oculus-service", "policy.ini");
+        var set_up = Path.build_filename (p.current (VAULT), "share", "orbylis-service", "policy.ini");
         string policy;
         FileUtils.get_contents (set_up, out policy);
         FileUtils.unlink (set_up);
@@ -687,14 +687,14 @@ void test_features () {
         look_like (p, null);
         call (bus, "SetFeature", new Variant ("(ssb)", VAULT, "verify-user", true), out failure);
         assert_no_error (failure);
-        assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.appservices.approve-personal");
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.appservices.approve-personal");
         call (bus, "SetFeature", new Variant ("(ssb)", VAULT, "identify-callers", true), out failure);
         assert_no_error (failure);
 
         look_like (p, VAULT);
         var reply = call (bus, "VerifyUser", null, out failure);
         assert_true (reply.get_child_value (0).get_boolean ());
-        assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.appservices.verify-user");
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.appservices.verify-user");
         polkit.allow = false;
         reply = call (bus, "VerifyUser", null, out failure);
         assert_false (reply.get_child_value (0).get_boolean ());
@@ -751,7 +751,7 @@ void test_features () {
         var child = uid >= 1000 ? uid + 1 : 1000;
         call (bus, "SetFeatureFor", new Variant ("(ussb)", child, VAULT, "identify-callers", false), out failure);
         assert_no_error (failure);
-        assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.appservices.approve-machine");
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.appservices.approve-machine");
         assert_true (manager.approvals.blocked (VAULT, child, IDENTIFY_CALLERS));
         reply = call (bus, "ListFeatures", new Variant ("(u)", child), out failure);
         var rows = Json.from_string (reply.get_child_value (0).get_string ()).get_array ();

@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-/* com.oculusdesktop.AppServices and com.oculusdesktop.AppFeatures on the system bus. Who is asking is always read from the connection: an app's service
+/* org.orbylis.AppServices and org.orbylis.AppFeatures on the system bus. Who is asking is always read from the connection: an app's service
  * is known by the unit its process is in, a person by their uid. */
 namespace AppServices {
-    [DBus (name = "com.oculusdesktop.AppServices.Error")]
+    [DBus (name = "org.orbylis.AppServices.Error")]
     public errordomain ServiceError {
         NOT_ALLOWED,
         FAILED
@@ -14,7 +14,7 @@ namespace AppServices {
 
     /* What the host does for an app itself, under a name of its own: Flatpak gives no sandbox the name of the service
      * that manages what is allowed, and lets this one through to an app that declares it. */
-    [DBus (name = "com.oculusdesktop.AppFeatures")]
+    [DBus (name = "org.orbylis.AppFeatures")]
     public class Features : Object {
         private Executor executor;
 
@@ -43,7 +43,7 @@ namespace AppServices {
         }
     }
 
-    [DBus (name = "com.oculusdesktop.AppServices")]
+    [DBus (name = "org.orbylis.AppServices")]
     public class Executor : Object {
         private DBusConnection bus;
         private Manager manager;
@@ -140,7 +140,7 @@ namespace AppServices {
             var details = new HashTable<string, string> (str_hash, str_equal);
             details["polkit.message"] = "Confirm it's you to let %s continue".printf (app_name (app_id))
                 .replace ("$(", "$ (");
-            return yield authorized (sender, "com.oculusdesktop.appservices.verify-user", details);
+            return yield authorized (sender, "org.orbylis.appservices.verify-user", details);
         }
 
         [DBus (visible = false)]
@@ -179,7 +179,7 @@ namespace AppServices {
                     var details = new HashTable<string, string> (str_hash, str_equal);
                     details["polkit.message"] = "Confirm it's you to open the saved data of %s".printf (app_name (app_id))
                         .replace ("$(", "$ (");
-                    if (!(yield authorized (sender, "com.oculusdesktop.appservices.unlock-vault", details))) {
+                    if (!(yield authorized (sender, "org.orbylis.appservices.unlock-vault", details))) {
                         return "denied";
                     }
                     // As a password sign-in would: untouched programs are not asked again until sign-out. A program
@@ -198,7 +198,7 @@ namespace AppServices {
                     details["polkit.message"] = ("The saved data of %s can no longer be unlocked on this computer. "
                         + "Confirm it's you to start over with a new key.").printf (app_name (app_id))
                         .replace ("$(", "$ (");
-                    if (!(yield authorized (sender, "com.oculusdesktop.appservices.unlock-vault", details))) {
+                    if (!(yield authorized (sender, "org.orbylis.appservices.unlock-vault", details))) {
                         return "denied";
                     }
                     Vault.set_aside (paths, app_id, uid);
@@ -271,7 +271,7 @@ namespace AppServices {
             if (manager.approvals.blocked (app_id, uid, feature)) {
                 throw new ServiceError.NOT_ALLOWED ("An administrator or parent turned this off");
             }
-            if (!(yield authorized (sender, "com.oculusdesktop.appservices.approve-personal"))) {
+            if (!(yield authorized (sender, "org.orbylis.appservices.approve-personal"))) {
                 throw new ServiceError.NOT_ALLOWED ("Not authorized");
             }
             manager.approvals.allow_feature (app_id, uid, feature);
@@ -287,7 +287,7 @@ namespace AppServices {
             if (user < 1000) {
                 throw new ServiceError.FAILED ("Not a person's account");
             }
-            if (!(yield authorized (sender, "com.oculusdesktop.appservices.approve-machine"))) {
+            if (!(yield authorized (sender, "org.orbylis.appservices.approve-machine"))) {
                 throw new ServiceError.NOT_ALLOWED ("Not authorized");
             }
             manager.approvals.block (app_id, user, feature, !allowed);
@@ -359,16 +359,16 @@ namespace AppServices {
             var name = app_name (manifest.app_id);
             var details = new HashTable<string, string> (str_hash, str_equal);
             details["polkit.message"] = grant_message (name, manifest, policy);
-            details["oculus.app"] = manifest.app_id;
-            details["oculus.app-name"] = name;
-            details["oculus.grant-name"] = policy.title;
-            details["oculus.grant-description"] = policy.description;
+            details["orbylis.app"] = manifest.app_id;
+            details["orbylis.app-name"] = name;
+            details["orbylis.grant-name"] = policy.title;
+            details["orbylis.grant-description"] = policy.description;
             string[] capabilities = {};
             foreach (unowned var cap in policy.capabilities) {
                 capabilities += cap + "\t" + capability_words (cap);
             }
-            details["oculus.capabilities"] = string.joinv ("\n", capabilities);
-            details["oculus.keeps"] = policy.persist ? "yes" : "no";
+            details["orbylis.capabilities"] = string.joinv ("\n", capabilities);
+            details["orbylis.keeps"] = policy.persist ? "yes" : "no";
             return details;
         }
 
@@ -421,10 +421,10 @@ namespace AppServices {
             var details = new HashTable<string, string> (str_hash, str_equal);
             details["polkit.message"] = "Share the folder %s with %s? It will be able to read and change what is in it."
                 .printf (folder, name).replace ("$(", "$ (");
-            details["oculus.app"] = manifest.app_id;
-            details["oculus.app-name"] = name;
-            details["oculus.folder"] = folder;
-            if (!(yield authorized (subject, "com.oculusdesktop.appservices.share-folder", details, !unattended))) {
+            details["orbylis.app"] = manifest.app_id;
+            details["orbylis.app-name"] = name;
+            details["orbylis.folder"] = folder;
+            if (!(yield authorized (subject, "org.orbylis.appservices.share-folder", details, !unattended))) {
                 throw new ServiceError.NOT_ALLOWED ("Not authorized");
             }
         }
@@ -509,8 +509,8 @@ namespace AppServices {
             var pid = yield pid_of (sender);
             var program = Posix.realpath ("/proc/%u/exe".printf (pid));
             // The second knows one that was running before system extensions were merged again
-            if (program != "/usr/bin/com.oculusdesktop.settings-daemon"
-                && Callers.system_program (manager.paths, pid) != "/usr/bin/com.oculusdesktop.settings-daemon") {
+            if (program != "/usr/bin/org.orbylis.settings-daemon"
+                && Callers.system_program (manager.paths, pid) != "/usr/bin/org.orbylis.settings-daemon") {
                 throw new ServiceError.NOT_ALLOWED ("Only the settings daemon may ask this");
             }
             var uid = yield uid_of (sender);
@@ -738,7 +738,7 @@ namespace AppServices {
             }
             var manifest = manager.manifest (app_id);
             if (policy_name == "") {
-                if (!(yield authorized (sender, "com.oculusdesktop.appservices.approve-machine"))) {
+                if (!(yield authorized (sender, "org.orbylis.appservices.approve-machine"))) {
                     throw new ServiceError.NOT_ALLOWED ("Not authorized");
                 }
                 manager.approvals.forget (app_id);
@@ -823,8 +823,8 @@ namespace AppServices {
             }
             var access = Access.of (manifest);
             var machine = manager.approvals.missing_machine (app_id, access).length > 0;
-            var action = machine ? "com.oculusdesktop.appservices.approve-machine"
-                                 : "com.oculusdesktop.appservices.approve-personal";
+            var action = machine ? "org.orbylis.appservices.approve-machine"
+                                 : "org.orbylis.appservices.approve-personal";
             var allowed = yield authorized (sender, action);
             if (!allowed) {
                 throw new ServiceError.NOT_ALLOWED ("Not authorized");

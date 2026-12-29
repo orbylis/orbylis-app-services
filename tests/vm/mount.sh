@@ -1,7 +1,7 @@
 #!/bin/bash
 # In the VM, after setup.sh: folders shared with an app (app-mount). Needs bindfs and an account named in $1.
 who=${1:-kid}; uid=$(id -u $who); gid=$(id -g $who); home=$(getent passwd $who | cut -d: -f6)
-m=/usr/libexec/oculus-app-services/app-mount; [ -x $m ] || m=/root/dest/usr/libexec/oculus-app-services/app-mount
+m=/usr/libexec/orbylis-app-services/app-mount; [ -x $m ] || m=/root/dest/usr/libexec/orbylis-app-services/app-mount
 app=org.example.Shares; shared=$home/.local/share/oas-test/Shared
 check() { local name=$1; shift; local out; if out=$("$@" 2>&1); then echo "PASS $name"; else echo "FAIL $name: $(echo "$out" | tail -2 | tr '\n' ' ' | cut -c1-200)"; fi; }
 refused() { ! "$@"; }
@@ -26,6 +26,6 @@ check refresh $m refresh $uid
 check mounted-again mountpoint -q $shared/OasPictures
 check forget-app $m forget-app $app
 check gone-after-forget refused test -e $shared/OasPictures
-check nothing-left refused sh -c 'mount | grep -q oculus-app-services/mounts; true && systemctl list-units --no-legend "oas-mount-*" | grep -q .'
+check nothing-left refused sh -c 'mount | grep -q orbylis-app-services/mounts; true && systemctl list-units --no-legend "oas-mount-*" | grep -q .'
 check host-files-kept grep -q hello $home/OasPictures/a.txt
-rm -rf /var/lib/oculus-services/mounts/$app $home/.local/share/oas-test $home/OasPictures $home/oas-link
+rm -rf /var/lib/orbylis-services/mounts/$app $home/.local/share/oas-test $home/OasPictures $home/oas-link

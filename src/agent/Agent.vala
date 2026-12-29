@@ -1,19 +1,19 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-/* com.oculusdesktop.AppSchedules, in each user's session: apps change their own timers, and the person's approved
+/* org.orbylis.AppSchedules, in each user's session: apps change their own timers, and the person's approved
  * services are switched on. Timers an app sets are user units in the person's configuration, which take the place of
  * the defaults in /etc/systemd/user. */
 namespace AppServices {
-    [DBus (name = "com.oculusdesktop.AppSchedules.Error")]
+    [DBus (name = "org.orbylis.AppSchedules.Error")]
     public errordomain AgentError {
         NOT_ALLOWED,
         INVALID
     }
 
-    [DBus (name = "com.oculusdesktop.AppSchedules")]
+    [DBus (name = "org.orbylis.AppSchedules")]
     public class Agent : Object {
         /* No schedule fires more often than this */
 
@@ -41,12 +41,12 @@ namespace AppServices {
             try {
                 system_bus = yield Bus.get (BusType.SYSTEM);
                 system_bus.signal_subscribe (
-                    "com.oculusdesktop.AppServices", "com.oculusdesktop.AppServices", "ApprovalsChanged",
-                    "/com/oculusdesktop/AppServices", null, DBusSignalFlags.NONE,
+                    "org.orbylis.AppServices", "org.orbylis.AppServices", "ApprovalsChanged",
+                    "/org/orbylis/AppServices", null, DBusSignalFlags.NONE,
                     () => Timeout.add_seconds_once (2, () => start_approved.begin ()));
                 system_bus.signal_subscribe (
-                    "com.oculusdesktop.AppServices", "com.oculusdesktop.AppServices", "GrantNeeded",
-                    "/com/oculusdesktop/AppServices", null, DBusSignalFlags.NONE,
+                    "org.orbylis.AppServices", "org.orbylis.AppServices", "GrantNeeded",
+                    "/org/orbylis/AppServices", null, DBusSignalFlags.NONE,
                     (connection, sender, path, iface, name, parameters) => {
                         uint32 who;
                         string app_id, policy;
@@ -110,7 +110,7 @@ namespace AppServices {
         }
 
         private Manifest? load (string app_id) {
-            var path = Path.build_filename (paths.current (app_id), "share", "oculus-service",
+            var path = Path.build_filename (paths.current (app_id), "share", "orbylis-service",
                                             "policy.ini");
             try {
                 string text;
@@ -129,7 +129,7 @@ namespace AppServices {
         }
 
         private static string saved_path (string app_id) {
-            return Path.build_filename (Environment.get_user_config_dir (), "oculus-app-services", app_id + ".ini");
+            return Path.build_filename (Environment.get_user_config_dir (), "orbylis-app-services", app_id + ".ini");
         }
 
         /* What the person or app set, over the app's defaults. Groups are service.schedule. */
@@ -212,8 +212,8 @@ namespace AppServices {
             throws Error {
             var system = yield Bus.get (BusType.SYSTEM);
             // As long as it takes someone to type a password
-            return yield system.call ("com.oculusdesktop.AppServices", "/com/oculusdesktop/AppServices",
-                                      "com.oculusdesktop.AppServices", method, parameters, reply_type,
+            return yield system.call ("org.orbylis.AppServices", "/org/orbylis/AppServices",
+                                      "org.orbylis.AppServices", method, parameters, reply_type,
                                       DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION, int.MAX);
         }
 
@@ -403,7 +403,7 @@ namespace AppServices {
                 }
             }
             try {
-                PanelGrants.sync (Path.build_filename (Environment.get_user_config_dir (), "oculus-desktop",
+                PanelGrants.sync (Path.build_filename (Environment.get_user_config_dir (), "orbylis-desktop",
                                                        "wayland-grants"), apps);
             } catch (Error e) {
                 warning ("%s", e.message);
@@ -530,8 +530,8 @@ namespace AppServices {
 private async void mounts (string method) {
     try {
         var system = yield Bus.get (BusType.SYSTEM);
-        yield system.call ("com.oculusdesktop.AppServices", "/com/oculusdesktop/AppServices",
-                           "com.oculusdesktop.AppServices", method, null, null, DBusCallFlags.NONE, 60000);
+        yield system.call ("org.orbylis.AppServices", "/org/orbylis/AppServices",
+                           "org.orbylis.AppServices", method, null, null, DBusCallFlags.NONE, 60000);
     } catch (Error e) {
         debug ("%s: %s", method, e.message);
     }
@@ -539,10 +539,10 @@ private async void mounts (string method) {
 
 int main (string[] args) {
     var loop = new MainLoop ();
-    Bus.own_name (BusType.SESSION, "com.oculusdesktop.AppSchedules", BusNameOwnerFlags.NONE, (connection) => {
+    Bus.own_name (BusType.SESSION, "org.orbylis.AppSchedules", BusNameOwnerFlags.NONE, (connection) => {
         var agent = new AppServices.Agent (connection);
         try {
-            connection.register_object ("/com/oculusdesktop/AppSchedules", agent);
+            connection.register_object ("/org/orbylis/AppSchedules", agent);
         } catch (IOError e) {
             warning ("%s", e.message);
             loop.quit ();

@@ -1,13 +1,13 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* What a computer can run: its release, and the libraries and programs its image has. A service says what it needs
  * (`MinPlatform=`, `NeedsLibraries=`, `NeedsPrograms=`); this is what it is held against. Requirements are not access,
  * so none of this is part of an approval.
  *
- * Each release publishes the same as a list (`oculus-app-access provides`, run as its image is built), so that signing
+ * Each release publishes the same as a list (`orbylis-app-access provides`, run as its image is built), so that signing
  * can check an app against it, and an upgrade can be refused before anything is downloaded. */
 namespace AppServices {
     public class Platform : Object {
@@ -55,7 +55,7 @@ namespace AppServices {
                 }
             }
             // An image without the host component offers no buses
-            var buses = "usr/share/oculus-app-services/devices.d";
+            var buses = "usr/share/orbylis-app-services/devices.d";
             if (FileUtils.test (Path.build_filename (root, buses), FileTest.IS_DIR)) {
                 foreach (unowned var name in names (buses)) {
                     if (name.has_suffix (".ini")) {
@@ -132,7 +132,7 @@ namespace AppServices {
             ids.sort (strcmp);
             foreach (unowned var app_id in ids.data) {
                 var files = Path.build_filename (apps, app_id, "current");
-                var policy = Path.build_filename (files, "share", "oculus-service", "policy.ini");
+                var policy = Path.build_filename (files, "share", "orbylis-service", "policy.ini");
                 if (!FileUtils.test (policy, FileTest.IS_REGULAR)) {
                     continue;
                 }
@@ -204,7 +204,7 @@ namespace AppServices {
             if (listed != null) {
                 return listed.contains ("bus " + name);
             }
-            var directory = Path.build_filename (root, "usr/share/oculus-app-services/devices.d");
+            var directory = Path.build_filename (root, "usr/share/orbylis-app-services/devices.d");
             return NamedBus.load (directory, name, app_id) != null;
         }
 
@@ -217,7 +217,7 @@ namespace AppServices {
         public string[] missing (Manifest manifest, Service service) {
             string[] reasons = {};
             if (service.min_platform != "" && compare_versions (version, service.min_platform) < 0) {
-                reasons += "Oculus Desktop %s or later".printf (service.min_platform);
+                reasons += "Orbylis Desktop %s or later".printf (service.min_platform);
             }
             foreach (unowned var soname in service.needs_libraries) {
                 if (!has_library (soname)) {

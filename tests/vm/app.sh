@@ -3,10 +3,10 @@
 set -eu
 export GNUPGHOME=/root/gpg
 APP=/var/lib/flatpak/app/com.example.App
-rm -rf $APP; C=$APP/x86_64/master/c${2:-1}; mkdir -p $C/files/share/oculus-service $C/files/libexec
+rm -rf $APP; C=$APP/x86_64/master/c${2:-1}; mkdir -p $C/files/share/orbylis-service $C/files/libexec
 ln -s c${2:-1} $APP/x86_64/master/active; ln -s x86_64/master $APP/current
 cd $C/files
-cat > share/oculus-service/policy.ini <<P
+cat > share/orbylis-service/policy.ini <<P
 [Manifest]
 App=com.example.App
 
@@ -63,7 +63,7 @@ cat > libexec/manager <<'P'
 #!/usr/bin/python3
 import sys
 from gi.repository import Gio, GLib
-name = 'com.oculusdesktop.Services.com.example.App.manager'
+name = 'org.orbylis.Services.com.example.App.manager'
 xml = '''<node><interface name="t.I"><method name="Run"><arg type="s" direction="in"/><arg type="s" direction="in"/>
 <arg type="s" direction="out"/></method></interface></node>'''
 def call(c, sender, path, iface, method, params, inv):
@@ -71,8 +71,8 @@ def call(c, sender, path, iface, method, params, inv):
     system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
     try:
         values = dict([value.split('=', 1)]) if '=' in value else ({'name': value} if value else {})
-        status, output = system.call_sync('com.oculusdesktop.AppServices', '/com/oculusdesktop/AppServices',
-            'com.oculusdesktop.AppServices', 'RunAction', GLib.Variant('(sa{ss}s)', (action, values, '')),
+        status, output = system.call_sync('org.orbylis.AppServices', '/org/orbylis/AppServices',
+            'org.orbylis.AppServices', 'RunAction', GLib.Variant('(sa{ss}s)', (action, values, '')),
             None, 0, 60000, None).unpack()
         inv.return_value(GLib.Variant('(s)', (f'{status} {output.strip()}',)))
     except GLib.Error as e:
@@ -85,8 +85,8 @@ P
 printf '#!/bin/sh\necho scheduled $1\n' > libexec/snapshot
 printf '#!/bin/sh\necho rollback $1\n' > libexec/rollback
 chmod 755 libexec/*
-sha256sum share/oculus-service/policy.ini libexec/* > share/oculus-service/files.sha256
-gpg -q --batch --yes --detach-sign -o share/oculus-service/files.sig share/oculus-service/files.sha256
+sha256sum share/orbylis-service/policy.ini libexec/* > share/orbylis-service/files.sha256
+gpg -q --batch --yes --detach-sign -o share/orbylis-service/files.sig share/orbylis-service/files.sha256
 # The record Flatpak keeps of where a version came from
-ORIGIN=${ORIGIN:-oculus} python3 -c "import os; from gi.repository import GLib; open('deploy','wb').write(GLib.Variant('(ssasta{sv})', (os.environ['ORIGIN'], 'c', [], 0, {})).get_data_as_bytes().get_data())"
+ORIGIN=${ORIGIN:-orbylis} python3 -c "import os; from gi.repository import GLib; open('deploy','wb').write(GLib.Variant('(ssasta{sv})', (os.environ['ORIGIN'], 'c', [], 0, {})).get_data_as_bytes().get_data())"
 mv deploy ../deploy

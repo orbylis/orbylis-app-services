@@ -5,7 +5,7 @@
 set -euo pipefail
 args=()
 # Every call that comes in from a peer the service doesn't talk to is checked: only the service's own app gets through
-ask=--ask=com.oculusdesktop.AppServices,/com/oculusdesktop/AppServices,com.oculusdesktop.AppServices,Admits
+ask=--ask=org.orbylis.AppServices,/org/orbylis/AppServices,org.orbylis.AppServices,Admits
 while [ $# -gt 0 ]; do
     case $1 in
         --session) args+=("unix:path=$XDG_RUNTIME_DIR/bus" "$RUNTIME_DIRECTORY/session" --filter "$ask") ;;

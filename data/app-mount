@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Oculus Desktop
-"""Folders a person shares with an app (`Mount=` in its policy). Run as root by oculus-app-servicesd:
+# SPDX-FileCopyrightText: 2026 Orbylis Desktop
+"""Folders a person shares with an app (`Mount=` in its policy). Run as root by orbylis-app-servicesd:
 
     app-mount add APP UID TARGET OWNER PATH | remove APP UID NAME | forget APP UID | list APP UID
     app-mount mount UID | refresh UID | unmount UID | forget-app APP
@@ -21,8 +21,8 @@ import subprocess
 import sys
 import time
 
-STORE = "/var/lib/oculus-services/mounts"
-STAGE = "/run/oculus-app-services/mounts"
+STORE = "/var/lib/orbylis-services/mounts"
+STAGE = "/run/orbylis-app-services/mounts"
 MNT_DETACH = 2
 MS_BIND = 4096
 MAX_SHARES = 16
@@ -92,7 +92,7 @@ def within(path, parent):
 
 
 def canonical(path, aliases):
-    """The path with the system's own links at its start followed (/home is one on Oculus). `aliases` are pairs of a
+    """The path with the system's own links at its start followed (/home is one on Orbylis). `aliases` are pairs of a
     way of writing a folder and where it really is; nothing further along is followed."""
     for alias, real in aliases:
         if alias != real and within(path, alias):

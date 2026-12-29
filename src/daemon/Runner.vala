@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* Runs an app's action in a transient unit that holds only what the action listed */
@@ -70,10 +70,10 @@ namespace AppServices {
                                  HashTable<string, string> values) throws Error {
             string[] argv = { "systemd-run", "--quiet", "--wait", "--collect", "--service-type=oneshot",
                               "--expand-environment=no" };
-            argv += "--setenv=OCULUS_CALLER_UID=%u".printf (caller.uid);
-            argv += "--setenv=OCULUS_CALLER_USER=" + caller.user;
-            argv += "--setenv=OCULUS_CALLER_HOME=" + caller.home;
-            argv += "--setenv=OCULUS_STORE=" + caller.store;
+            argv += "--setenv=ORBYLIS_CALLER_UID=%u".printf (caller.uid);
+            argv += "--setenv=ORBYLIS_CALLER_USER=" + caller.user;
+            argv += "--setenv=ORBYLIS_CALLER_HOME=" + caller.home;
+            argv += "--setenv=ORBYLIS_STORE=" + caller.store;
             if (action.as_caller) {
                 argv += "--property=User=%u".printf (caller.uid);
             } else {
@@ -87,8 +87,8 @@ namespace AppServices {
             foreach (unowned var line in hardening (action.capabilities, action.host_mounts)) {
                 argv += "--property=" + line;
             }
-            // Nothing else may be had run with more than this unit holds (data/oculus-action.cil)
-            argv += "--property=SELinuxContext=system_u:system_r:oculus_action_t:s0";
+            // Nothing else may be had run with more than this unit holds (data/orbylis-action.cil)
+            argv += "--property=SELinuxContext=system_u:system_r:orbylis_action_t:s0";
             // A root of its own gives the unit its own mounts, which nothing outside would see
             if (!action.host_mounts) {
                 string[] read = { Path.get_dirname (paths.current (manifest.app_id)) };
@@ -175,7 +175,7 @@ namespace AppServices {
         /* Runs the unit and returns what it printed. It writes to a file of ours: systemd refuses a pipe handed to it
          * by a service (systemd-run --pipe). */
         public async int execute (string[] command, out string output) throws Error {
-            const string DIRECTORY = "/run/oculus-app-services";
+            const string DIRECTORY = "/run/orbylis-app-services";
             if (DirUtils.create_with_parents (DIRECTORY, 0700) != 0) {
                 throw new IOError.FAILED ("Could not create %s", DIRECTORY);
             }

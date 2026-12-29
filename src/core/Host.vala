@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* Where things are, and running host programs */
@@ -12,21 +12,21 @@ namespace AppServices {
         public string root = "/";
         /* Where a handle on a process says which it is */
         public string fdinfo = "/proc/self/fdinfo";
-        public string state = "/var/lib/oculus-services";
-        public string store = "/var/home/.oculus-store";
-        public string key = "/usr/share/oculus/keys/oculus-services.gpg";
+        public string state = "/var/lib/orbylis-services";
+        public string store = "/var/home/.orbylis-store";
+        public string key = "/usr/share/orbylis/keys/orbylis-services.gpg";
         public string os_release = "/etc/os-release";
         /* Units an image package lets apps turn on and off (`Stops=`, `Starts=`) */
-        public string units_offered = "/usr/share/oculus-app-services/units.d";
+        public string units_offered = "/usr/share/orbylis-app-services/units.d";
         /* Likewise the host programs a `Command=` may run, the folders a `Write=` may name beyond the app's own, and
          * the bus names a service may talk to */
-        public string commands_offered = "/usr/share/oculus-app-services/commands.d";
-        public string writable_offered = "/usr/share/oculus-app-services/writable.d";
-        public string readable_offered = "/usr/share/oculus-app-services/readable.d";
-        public string talk_offered = "/usr/share/oculus-app-services/talk.d";
-        public string mount_program = "/usr/libexec/oculus-app-services/app-mount";
+        public string commands_offered = "/usr/share/orbylis-app-services/commands.d";
+        public string writable_offered = "/usr/share/orbylis-app-services/writable.d";
+        public string readable_offered = "/usr/share/orbylis-app-services/readable.d";
+        public string talk_offered = "/usr/share/orbylis-app-services/talk.d";
+        public string mount_program = "/usr/libexec/orbylis-app-services/app-mount";
         /* Who has signed in with a password and not out again, for their apps' vaults */
-        public string unlocked = "/run/oculus-vault";
+        public string unlocked = "/run/orbylis-vault";
         // logind's records of sessions and people
         public string logind = "/run/systemd";
         public string[] creds = { "/usr/bin/systemd-creds" };
@@ -107,10 +107,10 @@ namespace AppServices {
             return Checksum.compute_for_bytes (ChecksumType.SHA256, file.get_bytes ());
         }
 
-        /* The one source whose apps may install services: Oculus's own remote. Its name and its address are both
+        /* The one source whose apps may install services: Orbylis's own remote. Its name and its address are both
          * required, since a bundle file makes a remote of its own and may give it any address. */
-        public const string TRUSTED_REMOTE = "oculus";
-        public const string TRUSTED_URL = "oci+https://flatpakrepo.oculusdesktop.com";
+        public const string TRUSTED_REMOTE = "orbylis";
+        public const string TRUSTED_URL = "oci+https://flatpak.orbylis.org";
 
         /* Whether the version deployed in `deploy` came from there */
         public bool from_trusted_remote (string deploy) {

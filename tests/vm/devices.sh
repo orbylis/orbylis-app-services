@@ -6,11 +6,11 @@
 here=$(dirname "$(readlink -f "$0")")
 check() { local name=$1; shift; local out; if out=$("$@" 2>&1); then echo "PASS $name"; else echo "FAIL $name: $(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-600)"; fi; }
 export GNUPGHOME=/root/gpg
-semodule -i /usr/share/oculus/selinux/oculus-action.cil
+semodule -i /usr/share/orbylis/selinux/orbylis-action.cil
 U=(runuser -u spikeu -- env XDG_RUNTIME_DIR=/run/user/1001 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1001/bus)
-S=(busctl call com.oculusdesktop.AppServices /com/oculusdesktop/AppServices com.oculusdesktop.AppServices)
+S=(busctl call org.orbylis.AppServices /org/orbylis/AppServices org.orbylis.AppServices)
 APP=/var/lib/flatpak/app/com.example.App
-svc=com.oculusdesktop.Services.com.example.App
+svc=org.orbylis.Services.com.example.App
 mkdir -p /var/lib/oas-test /etc/oas-test; chmod 1777 /var/lib/oas-test /etc/oas-test; echo from-etc >/etc/oas-test/file
 rm -f /var/lib/oas-test/x
 
@@ -22,11 +22,11 @@ udevadm settle
 
 # $1: the [Devices lights] Hid line, $2: extra services, $3: the commit
 app() {
-    rm -rf $APP; local C=$APP/x86_64/master/c$3; mkdir -p $C/files/share/oculus-service $C/files/libexec
+    rm -rf $APP; local C=$APP/x86_64/master/c$3; mkdir -p $C/files/share/orbylis-service $C/files/libexec
     ln -s c$3 $APP/x86_64/master/active; ln -s x86_64/master $APP/current
     ( cd $C/files
     cp "$here/devices-probe.py" libexec/probe; chmod 755 libexec/probe
-    cat >share/oculus-service/policy.ini <<P
+    cat >share/orbylis-service/policy.ini <<P
 [Manifest]
 App=com.example.App
 
@@ -75,9 +75,9 @@ Description=Read the lights
 Auth=yes
 $2
 P
-    sha256sum share/oculus-service/policy.ini libexec/* >share/oculus-service/files.sha256
-    gpg -q --batch --yes --detach-sign -o share/oculus-service/files.sig share/oculus-service/files.sha256 )
-    python3 -c "from gi.repository import GLib; open('$C/deploy','wb').write(GLib.Variant('(ssasta{sv})', ('oculus', 'c', [], 0, {})).get_data_as_bytes().get_data())"
+    sha256sum share/orbylis-service/policy.ini libexec/* >share/orbylis-service/files.sha256
+    gpg -q --batch --yes --detach-sign -o share/orbylis-service/files.sig share/orbylis-service/files.sha256 )
+    python3 -c "from gi.repository import GLib; open('$C/deploy','wb').write(GLib.Variant('(ssasta{sv})', ('orbylis', 'c', [], 0, {})).get_data_as_bytes().get_data())"
     touch /var/lib/flatpak/.changed
 }
 approve() {
@@ -97,7 +97,7 @@ acl() { getfacl -cp /dev/hidraw* /dev/i2c-* /dev/bus/usb/*/* 2>/dev/null | grep 
 
 app '1209:0001;1209:0003;' '' 1; sleep 5
 approve >/dev/null; sleep 8
-"${U[@]}" systemctl --user restart oculus-app-services-agent >/dev/null 2>&1; sleep 5
+"${U[@]}" systemctl --user restart orbylis-app-services-agent >/dev/null 2>&1; sleep 5
 for s in server daemon host; do check "$s-running" systemctl is-active oas-com.example.App_$s.service; done
 
 check listed-hid-opens report server 'r["devices"].get("hid 1209:0001") == "yes"'
@@ -111,7 +111,7 @@ check other-service-no-devices report daemon '"yes" not in r["devices"].values()
 check used-socket-reached report daemon 'r["server-socket"] == "yes"'
 check stranger-no-acl bash -c '! runuser -u nobody -- sh -c "for n in /dev/hidraw* /dev/i2c-*; do test -w \$n && exit 0; done; exit 1"'
 
-check host-in-action-domain report host '"oculus_action_t" in r["context"]'
+check host-in-action-domain report host '"orbylis_action_t" in r["context"]'
 check host-writes-shared report host 'r["write-shared"] == "yes"'
 check host-reads-ro report host 'r["read-ro"] == "from-etc"'
 check host-ro-refused report host 'r["write-ro"] != "yes"'
@@ -127,7 +127,7 @@ check audio-no-session-bus bash -c '[[ $1 != *"session-bus-socket\\\": \\\"yes"*
 cat >/var/tmp/ask.py <<'P'
 import sys
 from gi.repository import Gio, GLib
-print(Gio.bus_get_sync(Gio.BusType.SYSTEM).call_sync('com.oculusdesktop.Services.com.example.App.daemon', '/t', 't.P',
+print(Gio.bus_get_sync(Gio.BusType.SYSTEM).call_sync('org.orbylis.Services.com.example.App.daemon', '/t', 't.P',
       'Ask', GLib.Variant('(s)', (sys.argv[1],)), None, 0, 30000, None).unpack()[0])
 P
 chmod 644 /var/tmp/ask.py
@@ -182,5 +182,5 @@ check removed-acl-gone bash -c "[ $(acl) = 0 ]"
 check removed-files-gone bash -c '[ -z "$(ls /etc/udev/rules.d/70-oas-* /etc/modules-load.d/70-oas-* /etc/systemd/system/oas-com.example.* 2>/dev/null)" ]'
 
 systemctl stop oas-test-uhid
-echo "--- daemon log"; journalctl -u oculus-app-servicesd --since -5min -o cat --no-pager | grep -iE "warn|error|critical|not started" | sort | uniq -c | head -12 | cut -c1-240
+echo "--- daemon log"; journalctl -u orbylis-app-servicesd --since -5min -o cat --no-pager | grep -iE "warn|error|critical|not started" | sort | uniq -c | head -12 | cut -c1-240
 echo "--- AVC"; journalctl -b --since -5min --no-pager | grep -E "avc: +denied" | sed "s/.*avc: *//" | sed "s/pid=[0-9]*//" | cut -c1-220 | sort -u | head -20

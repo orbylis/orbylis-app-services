@@ -106,8 +106,8 @@ def call(connection, sender, path, interface, method, parameters, invocation):
         invocation.return_value(GLib.Variant('(s)', (json.dumps(report()),)))
         return
     try:
-        uid = connection.call_sync('com.oculusdesktop.AppServices', '/com/oculusdesktop/AppServices',
-                                   'com.oculusdesktop.AppServices', 'CheckCaller',
+        uid = connection.call_sync('org.orbylis.AppServices', '/org/orbylis/AppServices',
+                                   'org.orbylis.AppServices', 'CheckCaller',
                                    GLib.Variant('(ss)', (sender, parameters.unpack()[0])), None, 0, 30000,
                                    None).unpack()[0]
         invocation.return_value(GLib.Variant('(s)', ('allowed %d' % uid,)))
@@ -118,6 +118,6 @@ def call(connection, sender, path, interface, method, parameters, invocation):
 bus = Gio.bus_get_sync(Gio.BusType.SESSION if role == 'audio' else Gio.BusType.SYSTEM)
 bus.register_object('/t', Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call)
 loop = GLib.MainLoop()
-Gio.bus_own_name_on_connection(bus, 'com.oculusdesktop.Services.com.example.App.' + role, 0, None,
+Gio.bus_own_name_on_connection(bus, 'org.orbylis.Services.com.example.App.' + role, 0, None,
                                lambda *a: sys.exit(1))
 loop.run()

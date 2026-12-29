@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* What an action has the host do itself, around the app's own program: the app is given no privilege for any of it. In
@@ -183,7 +183,7 @@ namespace AppServices {
         /* What the program made carries the labels of the place it made them in (a private /tmp), which the system would refuse
          * to read as its own units and programs. They are given the labels their paths have on the system. */
         private async string[] label_system_extension (string image, string name_prefix) throws Error {
-            const string MOUNT = "/run/oculus-app-services/sysext-label";
+            const string MOUNT = "/run/orbylis-app-services/sysext-label";
             DirUtils.create_with_parents (MOUNT, 0700);
             yield must_run ({ "mount", "-o", "loop,rw,nosuid,nodev", image, MOUNT });
             string output;

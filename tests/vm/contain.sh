@@ -1,13 +1,13 @@
 #!/bin/bash
-# In the VM, after setup.sh: the domain apps' root actions run in (data/oculus-action.cil) does ordinary work and
+# In the VM, after setup.sh: the domain apps' root actions run in (data/orbylis-action.cil) does ordinary work and
 # refuses every way of having something else run with more.
 check() { local name=$1; shift; local out; if out=$("$@" 2>&1); then echo "PASS $name"; else echo "FAIL $name: $(echo "$out" | tail -2 | tr '\n' ' ' | cut -c1-200)"; fi; }
-semodule -i /usr/share/oculus/selinux/oculus-action.cil
-A() { systemd-run --quiet --wait --collect --pipe -p SELinuxContext=system_u:system_r:oculus_action_t:s0 \
+semodule -i /usr/share/orbylis/selinux/orbylis-action.cil
+A() { systemd-run --quiet --wait --collect --pipe -p SELinuxContext=system_u:system_r:orbylis_action_t:s0 \
           -p NoNewPrivileges=yes "$@"; }
 refused() { ! A /usr/bin/sh -c "$1"; }
 
-check in-the-domain bash -c '[[ $1 == *oculus_action_t* ]]' _ "$(A /usr/bin/id -Z | cat)"
+check in-the-domain bash -c '[[ $1 == *orbylis_action_t* ]]' _ "$(A /usr/bin/id -Z | cat)"
 check writes-files A /usr/bin/sh -c 'mkdir -p /var/lib/oas-contain && echo > /var/lib/oas-contain/x'
 check mounts A /usr/bin/sh -c 'mount -t tmpfs none /mnt && umount /mnt'
 check systemd-run refused 'systemd-run --wait /usr/bin/true'

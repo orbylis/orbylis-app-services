@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* Makes the host match the installed apps: verified copies, generated files, and nothing left of removed apps. */
@@ -47,12 +47,12 @@ namespace AppServices {
                 string? id;
                 while ((id = dir.read_name ()) != null) {
                     var active = Path.build_filename (root, id, "current", "active");
-                    if (FileUtils.test (Path.build_filename (active, "files", "share", "oculus-service", "policy.ini"),
+                    if (FileUtils.test (Path.build_filename (active, "files", "share", "orbylis-service", "policy.ini"),
                                         FileTest.IS_REGULAR)) {
                         if (paths.from_trusted_remote (active)) {
                             found[id] = active;
                         } else {
-                            warning ("%s: not from the Oculus remote, so its services are not installed", id);
+                            warning ("%s: not from the Orbylis remote, so its services are not installed", id);
                         }
                     }
                 }
@@ -133,7 +133,7 @@ namespace AppServices {
         }
 
         private string installed_policy (string app_id) {
-            return Path.build_filename (paths.current (app_id), "share", "oculus-service", "policy.ini");
+            return Path.build_filename (paths.current (app_id), "share", "orbylis-service", "policy.ini");
         }
 
         /* The manifest of the version that is running: what its services may do */
@@ -145,7 +145,7 @@ namespace AppServices {
          * otherwise be told it may do nothing it was allowed. Null if that does not happen in `seconds`. */
         public async Manifest? settled_manifest (string app_id, uint seconds = 30) {
             var declared = Path.build_filename (paths.flatpak, "app", app_id, "current", "active", "files", "share",
-                                                "oculus-service", "policy.ini");
+                                                "orbylis-service", "policy.ini");
             var found = manifest (app_id);
             for (uint tries = seconds * 10; found == null && tries > 0 && FileUtils.test (declared, FileTest.EXISTS);
                  tries--) {
@@ -184,7 +184,7 @@ namespace AppServices {
             if (commit == settled) {
                 return;
             }
-            var policy = Path.build_filename (active, "files", "share", "oculus-service", "policy.ini");
+            var policy = Path.build_filename (active, "files", "share", "orbylis-service", "policy.ini");
             var access = new Access ();
             if (FileUtils.test (policy, FileTest.IS_REGULAR) && !FileUtils.test (policy, FileTest.IS_SYMLINK)) {
                 try {
@@ -241,7 +241,7 @@ namespace AppServices {
             if (missing.length > 0) {
                 // Kept where Software and `Review` find it
                 string policy;
-                FileUtils.get_contents (Path.build_filename (copy, "share", "oculus-service", "policy.ini"), out policy);
+                FileUtils.get_contents (Path.build_filename (copy, "share", "orbylis-service", "policy.ini"), out policy);
                 DirUtils.create_with_parents (Path.get_dirname (paths.pending (app_id)), 0755);
                 FileUtils.set_contents (paths.pending (app_id), policy);
                 throw new BundleError.UNTRUSTED ("Not approved for this computer: %s", string.joinv (", ", missing));
@@ -251,7 +251,7 @@ namespace AppServices {
             if (held) {
                 string waiting, running;
                 FileUtils.get_contents (paths.pending (app_id), out waiting);
-                FileUtils.get_contents (Path.build_filename (copy, "share", "oculus-service", "policy.ini"),
+                FileUtils.get_contents (Path.build_filename (copy, "share", "orbylis-service", "policy.ini"),
                                         out running);
                 held = waiting != running;
             }
