@@ -46,7 +46,7 @@ check nothing-deployed test ! -e /var/lib/flatpak/app/$ID/current
 flatpak remote-delete --system --force gatesrc >/dev/null 2>&1
 flatpak remote-delete --system --force orbylis >/dev/null 2>&1
 flatpak remote-add --system --no-gpg-verify orbylis $W/repo >/dev/null
-as_orbylis() { flatpak remote-modify --system --url=oci+https://flatpak.orbylis.org orbylis; }
+as_orbylis() { flatpak remote-modify --system --url=oci+https://flatpak.orbylis.org/27.0 orbylis; }
 as_local() { flatpak remote-modify --system --url=file://$W/repo orbylis; }
 pull_install() { flatpak install -y --system --no-deps --no-deploy orbylis $ID && as_orbylis && flatpak install -y --system --no-deps --no-pull orbylis $ID; }
 check unapproved-refused refused "not been approved" pull_install

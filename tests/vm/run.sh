@@ -83,7 +83,7 @@ echo "--- AVC"; journalctl -b --since -2min --no-pager | grep -E "avc: +denied" 
 ORIGIN=example-origin bash /root/app.sh; touch /var/lib/flatpak/.changed; sleep 5
 check other-source-refused test ! -e $G
 bash /root/app.sh; cp /var/lib/flatpak/repo/config /root/config.saved
-sed -i 's#^url=oci+https://flatpak.orbylis.org.*#url=https://elsewhere.example/#' /var/lib/flatpak/repo/config
+sed -i 's#^url=oci+https://flatpak.orbylis.org/27.0.*#url=https://elsewhere.example/#' /var/lib/flatpak/repo/config
 touch /var/lib/flatpak/.changed; sleep 5
 check other-address-refused test ! -e $G
 cp /root/config.saved /var/lib/flatpak/repo/config

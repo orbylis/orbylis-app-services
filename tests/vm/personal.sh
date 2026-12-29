@@ -41,13 +41,13 @@ chmod -R a+rX $W
 as_person() { "${U[@]}" flatpak remote-modify --user --url="$1" orbylis; }
 "${U[@]}" flatpak remote-add --user --no-gpg-verify orbylis $W/repo >/dev/null
 "${U[@]}" flatpak install -y --user --no-deps --no-deploy orbylis $ID >/dev/null
-as_person oci+https://flatpak.orbylis.org
+as_person oci+https://flatpak.orbylis.org/27.0
 check for-one-person-refused refused "installed for everyone" "${U[@]}" flatpak install -y --user --no-deps --no-pull orbylis app/$ID/x86_64/stable
 "${U[@]}" flatpak remote-delete --user --force orbylis >/dev/null 2>&1
 
 flatpak remote-delete --system --force orbylis >/dev/null 2>&1
 flatpak remote-add --system --no-gpg-verify orbylis $W/repo >/dev/null
-as_orbylis() { flatpak remote-modify --system --url=oci+https://flatpak.orbylis.org orbylis; }
+as_orbylis() { flatpak remote-modify --system --url=oci+https://flatpak.orbylis.org/27.0 orbylis; }
 flatpak install -y --system --no-deps --no-deploy orbylis $ID >/dev/null; as_orbylis
 install() { flatpak install -y --system --no-deps --no-pull orbylis $ID; }
 check unapproved-refused refused "not been approved" install

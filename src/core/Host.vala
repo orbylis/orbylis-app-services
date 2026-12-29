@@ -110,7 +110,7 @@ namespace AppServices {
         /* The one source whose apps may install services: Orbylis's own remote. Its name and its address are both
          * required, since a bundle file makes a remote of its own and may give it any address. */
         public const string TRUSTED_REMOTE = "orbylis";
-        public const string TRUSTED_URL = "oci+https://flatpak.orbylis.org";
+        public const string TRUSTED_URL = "oci+https://flatpak.orbylis.org/27.0";
 
         /* Whether the version deployed in `deploy` came from there */
         public bool from_trusted_remote (string deploy) {
