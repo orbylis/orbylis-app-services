@@ -151,6 +151,13 @@ int approve (string app_id) throws Error {
         print ("Nothing is waiting for approval.\n");
         return 0;
     }
+    // The daemon keeps personal grants for people, not for root (`sudo`). Refused before asking when that is all.
+    var personal_left = Posix.getuid () < 1000 && reply.get_child_value (2).n_children () > 0;
+    if (personal_left && reply.get_child_value (1).n_children () == 0) {
+        printerr ("%s asks for things each person allows for themselves, so nothing was approved.\n"
+                  + "Run this as that person, without sudo:\n  orbylis-app-access approve %s\n", app_id, app_id);
+        return 1;
+    }
     print ("%s asks to:\n", app_id);
     describe (facts);
     if (!Posix.isatty (0)) {
@@ -164,7 +171,12 @@ int approve (string app_id) throws Error {
     }
     bus.call_sync (NAME, OBJECT, NAME, "Approve", new Variant ("(ss)", app_id, facts.get_string_member ("digest")),
                    null, DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION, int.MAX);
-    print ("Allowed. Run the install or update again.\n");
+    if (personal_left) {
+        print ("Allowed for the computer only. What each person allows for themselves was not saved: each runs\n"
+               + "  orbylis-app-access approve %s\nwithout sudo. Then run the install or update again.\n", app_id);
+    } else {
+        print ("Allowed. Run the install or update again.\n");
+    }
     return 0;
 }
 

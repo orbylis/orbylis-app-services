@@ -7,7 +7,7 @@ design and the policy format; `tests/example-policy.ini` is a complete policy.
 - `orbylis-app-servicesd`: the manager and the executor (root), `org.orbylis.AppServices`.
 - `orbylis-app-services-agent`: the person's side, `org.orbylis.AppSchedules`.
 - `orbylis-app-access`: what a policy asks for (`facts`), what it runs (`programs`), and approval from a terminal
-  (`approve`).
+  (`approve`): run as the person, not with `sudo`, which has nowhere to keep what each person allows.
 
 ## What the host does for an action
 

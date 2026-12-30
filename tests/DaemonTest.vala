@@ -788,6 +788,50 @@ void test_features () {
     test_bus.down ();
 }
 
+/* `sudo orbylis-app-access approve` said "Allowed" and kept nothing: personal grants are a person's */
+void test_approve_personal () {
+    var test_bus = new TestDBus (TestDBusFlags.NONE);
+    test_bus.up ();
+    try {
+        var p = paths ();
+        p.proc = Path.build_filename (scratch, "proc");
+        var layout = new Layout ();
+        layout.approvals = Path.build_filename (scratch, "approvals");
+        var manager = new Manager (p, layout);
+        put (Path.build_filename (p.current (VAULT), "share", "orbylis-service", "policy.ini"),
+             "[Manifest]\nApp=com.example.Vault\nVerifyUser=yes\n");
+
+        var bus = new DBusConnection.for_address_sync (
+            test_bus.get_bus_address (),
+            DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
+        var polkit = new FakePolkit ();
+        bus.register_object ("/org/freedesktop/PolicyKit1/Authority", polkit);
+        var named = new MainLoop ();
+        Bus.own_name_on_connection (bus, "org.freedesktop.PolicyKit1", BusNameOwnerFlags.NONE, () => named.quit ());
+        named.run ();
+        bus.register_object ("/org/orbylis/AppServices", new Executor (bus, manager));
+        look_like (p, null);
+
+        var uid = (uint) Posix.getuid ();
+        var digest = Access.of (manager.offered (VAULT)).digest ();
+        Error? failure;
+        call (bus, "Approve", new Variant ("(ss)", VAULT, digest), out failure);
+        if (uid < 1000) {
+            // As CI runs it: refused, without asking for a password, and nothing is written
+            assert_true (failure != null && failure.message.contains ("without sudo"));
+            assert_cmpstr (polkit.asked, CompareOperator.EQ, "");
+            assert_false (FileUtils.test (manager.approvals.user_path (VAULT, uid), FileTest.EXISTS));
+        } else {
+            assert_no_error (failure);
+            assert_true (manager.approvals.allows (VAULT, uid, VERIFY_USER));
+        }
+        bus.close_sync ();
+    } catch (Error e) {
+        Test.fail_printf ("%s", e.message);
+    }
+    test_bus.down ();
+}
+
 /* A sysext that was never merged has no list of units: that is none, not a string to split (it logged an assertion) */
 void test_recorded_units () {
     var dir = DirUtils.make_tmp ("units-XXXXXX");
@@ -817,6 +861,7 @@ int main (string[] args) {
     add_case ("features", "over-the-bus", test_features);
     add_case ("features", "panel-indicator", test_panel_indicator);
     add_case ("features", "vault", test_vault);
+    add_case ("features", "approve-personal", test_approve_personal);
     Test.add_func ("/recovery/damaged-download", test_damaged_download);
     return Test.run ();
 }

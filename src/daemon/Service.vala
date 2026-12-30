@@ -823,6 +823,13 @@ namespace AppServices {
             }
             var access = Access.of (manifest);
             var machine = manager.approvals.missing_machine (app_id, access).length > 0;
+            // Personal grants are kept per person, and root (`sudo`) is nobody: with nothing left for the computer,
+            // saying yes would save nothing
+            if (uid < 1000 && !machine && access.personal.length > 0) {
+                throw new ServiceError.NOT_ALLOWED ("%s asks for things each person allows for themselves, so "
+                                                    + "nothing was approved. Approve it as that person, without sudo.",
+                                                    app_id);
+            }
             var action = machine ? "org.orbylis.appservices.approve-machine"
                                  : "org.orbylis.appservices.approve-personal";
             var allowed = yield authorized (sender, action);
