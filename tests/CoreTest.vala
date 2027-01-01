@@ -848,7 +848,11 @@ void test_is_app () {
     var mine = "[Application]\nname=com.example.App\n[Instance]\napp-path=";
     string[] yes = { "/var/lib/flatpak/app/com.example.App/x86_64/stable/c/files" };
     string[] no = { "/var/home/a/.local/share/flatpak/app/com.example.App/x86_64/stable/c/files",
-                    "/var/lib/flatpak/app/com.example.App.Other/x86_64/stable/c/files", "" };
+                    "/var/lib/flatpak/app/com.example.App.Other/x86_64/stable/c/files", "",
+                    "/var/lib/flatpak/app/com.example.App/../../../../home/a/x/files",
+                    "/var/lib/flatpak/app/com.example.App/x86_64/stable/../files",
+                    "/var/lib/flatpak/app/com.example.App/x86_64/stable/c/files/..",
+                    "/var/lib/flatpak/app/com.example.App/x/files" };
     try {
         foreach (unowned var path in yes) {
             var key = new KeyFile ();
@@ -1358,7 +1362,7 @@ void test_callers () {
         assert_true (Callers.system_program (paths, 20) == null);
 
         // Sandboxes: only one of the system installation's apps is that app
-        foreach (var entry in new string[] { "30 com.example.App " + paths.flatpak + "/app/com.example.App/x/files",
+        foreach (var entry in new string[] { "30 com.example.App " + paths.flatpak + "/app/com.example.App/x86_64/stable/c/files",
                                              "31 com.example.App /home/sam/.local/share/flatpak/app/x/files" }) {
             var words = entry.split (" ");
             var root = Path.build_filename (paths.proc, words[0], "root");

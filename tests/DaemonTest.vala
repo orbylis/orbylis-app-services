@@ -352,14 +352,14 @@ void look_like (Paths p, string? app_id) throws Error {
     if (app_id == null) {
         FileUtils.unlink (info);
     } else {
-        put (info, "[Application]\nname=%s\n[Instance]\napp-path=%s/app/%s/x/files\n".printf (app_id, p.flatpak, app_id));
+        put (info, "[Application]\nname=%s\n[Instance]\napp-path=%s/app/%s/x86_64/stable/c/files\n".printf (app_id, p.flatpak, app_id));
     }
 }
 
 /* A process as the daemon sees it: the installed vault app, running its own program, or changed as `bad` says */
 void vault_process (Paths p, uint pid, string bad) throws Error {
     var folder = Path.build_filename (p.proc, pid.to_string ());
-    var deploy = Path.build_filename (p.flatpak, "app", VAULT, "x");
+    var deploy = Path.build_filename (p.flatpak, "app", VAULT, "x86_64", "stable", "c");
     var program = Path.build_filename (deploy, "files", "bin", "vault");
     put (program, "the program");
     put (Path.build_filename (deploy, "metadata"), "[Application]\nname=%s\ncommand=vault\n".printf (VAULT));
@@ -516,6 +516,18 @@ void test_vault () {
         assert_cmpstr (quiet.get_child_value (0).get_string (), CompareOperator.EQ, "locked");
         put (Path.build_filename (p.logind, "users", me), "NAME=sam\nDISPLAY=7\n");
         reply = call (bus, "GetVaultKey", ask, out failure, handles);
+        polkit.allow = false;
+
+        // One that names a deployment the system does not have gets nothing, whatever the person would answer
+        polkit.allow = true;
+        polkit.asked = "";
+        vault_process (p, pid, "");
+        put (Path.build_filename (p.proc, pid.to_string (), "root", ".flatpak-info"),
+             "[Application]\nname=%s\n[Instance]\napp-path=%s/app/%s/x86_64/stable/gone/files\n".printf (
+                 VAULT, p.flatpak, VAULT));
+        call (bus, "GetVaultKey", ask, out failure, handles);
+        assert_true (failure.message.contains ("NotAllowed"));
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "");
         polkit.allow = false;
 
         // A process that was changed is asked about, open vault or not
@@ -704,7 +716,7 @@ void test_features () {
         var other = new Subprocess.newv ({ "sleep", "60" }, SubprocessFlags.NONE);
         var pid = other.get_identifier ();
         put (Path.build_filename (p.proc, pid, "root", ".flatpak-info"),
-             "[Application]\nname=org.example.Browser\n[Instance]\napp-path=%s/app/org.example.Browser/x/files\n"
+             "[Application]\nname=org.example.Browser\n[Instance]\napp-path=%s/app/org.example.Browser/x86_64/stable/c/files\n"
              .printf (p.flatpak));
         var handles = new UnixFDList ();
         var handle = (int) pidfd_call (PIDFD_OPEN, int.parse (pid), 0);

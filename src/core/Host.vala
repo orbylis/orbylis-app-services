@@ -188,8 +188,41 @@ namespace AppServices {
         public bool is_app (KeyFile info, string app_id) {
             try {
                 return info.get_string ("Application", "name") == app_id
-                    && info.get_string ("Instance", "app-path")
-                        .has_prefix (Path.build_filename (flatpak, "app", app_id) + "/");
+                    && is_deployment_path (info.get_string ("Instance", "app-path"), app_id);
+            } catch (Error e) {
+                return false;
+            }
+        }
+
+        /* Written the way Flatpak writes it: app/<id>/<arch>/<branch>/<commit>/files, with no way out of that */
+        private bool is_deployment_path (string path, string app_id) {
+            var prefix = Path.build_filename (flatpak, "app", app_id) + "/";
+            if (!path.has_prefix (prefix)) {
+                return false;
+            }
+            var parts = path.substring (prefix.length).split ("/");
+            if (parts.length != 4 || parts[3] != "files") {
+                return false;
+            }
+            foreach (unowned var part in parts) {
+                if (part == "" || part == "." || part == "..") {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /* Whether that deployment is there, reached without links, and the system's own. For what hands out secrets:
+         * an app updated while it runs has to be started again first. */
+        public bool is_installed (KeyFile info, string app_id) {
+            try {
+                var path = info.get_string ("Instance", "app-path");
+                var real = Posix.realpath (path);
+                var root = Posix.realpath (flatpak);
+                Posix.Stat found = Posix.Stat ();
+                return is_app (info, app_id) && real != null && root != null
+                    && real == root + path.substring (flatpak.length)
+                    && Posix.stat (real, out found) == 0 && found.st_uid == trusted_uid;
             } catch (Error e) {
                 return false;
             }

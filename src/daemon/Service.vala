@@ -167,6 +167,10 @@ namespace AppServices {
                 }
                 info.load_from_file (Path.build_filename (paths.proc, pid.to_string (), "root", ".flatpak-info"),
                                      KeyFileFlags.NONE);
+                // Asked about or not, a key only goes to what runs from the system's own installation of the app
+                if (!paths.is_installed (info, app_id)) {
+                    throw new ServiceError.NOT_ALLOWED ("Only the installed app gets its key: start it again");
+                }
                 if (!(yield Vault.has_tpm (paths))) {
                     return "unavailable";
                 }
